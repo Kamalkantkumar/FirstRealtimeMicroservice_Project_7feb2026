@@ -11,3 +11,18 @@ eureka:
     fetch-registry: false
     registry-fetch-interval-seconds: 10
     initial-instance-info-replication-interval-seconds: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, health, info # Required for Prometheus scraping
+  metrics:
+    export:
+      prometheus:
+        enabled: true # Micrometer pushes metrics to Prometheus for Grafana dashboards
+
+logging:
+  pattern:
+    # Production-grade: include TraceID and SpanID in every log line for correlation
+    level: "%5p [${spring.application.name},%X{trace_id:-},%X{span_id:-}]"

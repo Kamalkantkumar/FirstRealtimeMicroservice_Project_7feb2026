@@ -12,4 +12,31 @@ spring:
 
   config:
     # 3. Instructs Spring to pause boot and download settings from port 8888
-    import: "optional:configserver:http://localhost:8888"
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, health, info # Required for Prometheus scraping
+  metrics:
+    export:
+      prometheus:
+        enabled: true # Micrometer pushes metrics to Prometheus for Grafana dashboards
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0 # 👈 Forces Spring Boot to send 100% of traces (1.0 = 100%)
+    zipkin:
+      tracing:
+        endpoint: http://tempo:9411/api/v2/spans # 👈 Use this if your Tempo accepts Zipkin format
+    # OR if you are using OpenTelemetry (OTLP) directly to the collector:
+    otlp:
+      tracing:
+        endpoint: http://otel-collector:4318/v1/traces
+
+logging:
+  pattern:
+    # Production-grade: include TraceID and SpanID in every log line for correlation
+    level: "%5p [${spring.application.name},%X{trace_id:-},%X{span_id:-}]"

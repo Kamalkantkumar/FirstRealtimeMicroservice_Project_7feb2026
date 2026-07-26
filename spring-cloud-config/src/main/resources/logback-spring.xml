@@ -1,40 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <!-- We will map this internal /logs directory to your host machine -->
-    <property name="LOG_DIR" value="/logs" />
+    <!-- Import standard Spring Boot logging defaults for colors and basic patterns -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
-    <!-- Console Appender -->
+    <!-- 1. CLEAN CONSOLE LOGGING (For human reading in terminal/Docker logs) -->
     <appender name="Console" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <!-- Clean format: Time [Thread] Level Logger - Message -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <!-- Use the service name defined in application.yml for the filename -->
-    <springProperty scope="context" name="APP_NAME" source="spring.application.name"/>
-
-    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <!-- Generates: /logs/loan-service.log (for loan-service) -->
-        <file>${LOG_DIR}/${APP_NAME}.log</file>
-
-        <!-- Only capture ERROR, WARN, and specific FAILURE logs to keep files clean -->
-        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
-            <level>WARN</level>
-        </filter>
-
-        <encoder class="net.logstash.logback.encoder.LogstashEncoder" />
-
+    <!-- 2. ROLLING FILE LOGGING (Keeps structured JSON for Promtail/Loki aggregation) -->
+    <appender name="RollingFile" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>/logs/${spring.application.name:-service}.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <!-- Files rotate daily and when they hit 10MB to prevent disk overflow -->
-            <fileNamePattern>${LOG_DIR}/archived/${APP_NAME}-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <fileNamePattern>/logs/archived/${spring.application.name:-service}-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
             <maxFileSize>10MB</maxFileSize>
-            <maxHistory>30</maxHistory>
+            <maxHistory>7</maxHistory>
         </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"service":"${spring.application.name:-service}"}</customFields>
+            <!-- Shortens stack traces in files so they don't consume unnecessary disk space -->
+            <shortenedThrowableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                <maxDepthPerThrowable>5</maxDepthPerThrowable>
+                <maxLength>1024</maxLength>
+                <rootFirst>true</rootFirst>
+            </shortenedThrowableConverter>
+        </encoder>
     </appender>
 
-    <!-- Set root level to WARN so INFO/DEBUG logs don't clutter your error files -->
-    <root level="WARN">
-        <appender-ref ref="FILE" />
+    <!-- Root configuration: Controls global log level -->
+    <root level="INFO">
+        <appender-ref ref="Console" />
         <appender-ref ref="RollingFile" />
     </root>
+
+    <!-- Mute noisy Spring framework logs to only show important details -->
+    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.hibernate" level="WARN"/>
 </configuration>
