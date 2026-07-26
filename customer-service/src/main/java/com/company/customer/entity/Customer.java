@@ -2,22 +2,23 @@ package com.company.customer.entity;
 
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.annotation.Version;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-//We enforce unique constraints on the email and national ID at the database level to prevent duplicate accounts.
-@Entity
-@Table(name = "customers")
+
+@Document(collection = "customers") // 1. Replaces @Entity and @Table
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,26 +27,33 @@ import lombok.Setter;
 public class Customer {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // This is the customerId used by the loan-service
+    private String id; // 2. Changed from Long to String (MongoDB standard ObjectId)
 
-    @Column(nullable = false)
+    @NotBlank(message = "First name is required")
     private String firstName;
 
-    @Column(nullable = false)
+    @NotBlank(message = "Last name is required")
     private String lastName;
 
-    @Column(unique = true, nullable = false)
+    @Indexed(unique = true) // 3. Enforces unique constraint in MongoDB index
+    @NotBlank(message = "Email is required")
     @Email(message = "Email should be valid")
     @Pattern(regexp = "^[A-Za-z0-9+_.-]+@gmail\\.com$", message = "Email must be a @gmail.com address")
     private String email;
 
-    @Column(nullable = false)
+    @NotBlank(message = "Phone number is required")
     private String phoneNumber;
 
-    @Column(unique = true, nullable = false, updatable = false)
+    @Indexed(unique = true) // 4. Enforces unique National Identity Number index
+    @NotBlank(message = "National Identity Number is required")
     private String nationalIdentityNumber;
 
-    @Column(nullable = false, updatable = false)
+    @CreatedDate // 5. Automatically set by Spring Data Mongo Auditing
     private LocalDateTime createdAt;
+
+    @LastModifiedDate // Tracks updates automatically
+    private LocalDateTime updatedAt;
+
+    @Version // 6. Enterprise concurrency control (Optimistic Locking)
+    private Long version;
 }

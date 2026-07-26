@@ -39,7 +39,7 @@ public class LoanServiceImpl implements LoanService {
     @Transactional(readOnly = true)
     // 👇 ADDED THIS ANNOTATION
     @CircuitBreaker(name = "customerServiceBreaker", fallbackMethod = "getLoansFallback")
-    public List<LoanResponse> getLoansByCustomerId(Long customerId) {
+    public List<LoanResponse> getLoansByCustomerId(String customerId) {
         log.info("Initiating cross-service validation for Customer ID: {}", customerId);
 
         try {

@@ -12,5 +12,5 @@ public interface CustomerFeignClient {
     // We only need the HTTP Status code, so returning ResponseEntity<Void> saves memory 
     // by not deserializing the entire Customer JSON object.
     @GetMapping("/api/customers/{customerId}")
-    ResponseEntity<Void> verifyCustomerExists(@PathVariable("customerId") Long customerId);
+    ResponseEntity<Void> verifyCustomerExists(@PathVariable("customerId") String customerId);
 }

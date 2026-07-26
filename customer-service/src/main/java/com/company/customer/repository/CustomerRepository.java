@@ -1,12 +1,15 @@
 package com.company.customer.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
 
 import com.company.customer.entity.Customer;
 
-public interface CustomerRepository extends JpaRepository<Customer, Long> {
+@Repository
+public interface CustomerRepository extends MongoRepository<Customer, String> {
 
-	//We add a method to quickly check if a customer already exists before trying to save them.
+	// Spring Data MongoDB reads this method name and automatically writes the NoSQL query for you.
+	// It checks if a document exists matching either the email OR the national ID.
 	boolean existsByEmailOrNationalIdentityNumber(String email, String nationalIdentityNumber);
-	
+
 }

@@ -27,7 +27,7 @@ public class LoanController {
 	private final LoanService loanService;
 
 	@GetMapping("/customer/{customerId}")
-	public ResponseEntity<List<LoanResponse>> getLoans(@PathVariable Long customerId) {
+	public ResponseEntity<List<LoanResponse>> getLoans(@PathVariable String customerId) {
 		log.info("REST request received to fetch loans for Customer ID: {}", customerId);
 
 		List<LoanResponse> loans = loanService.getLoansByCustomerId(customerId);

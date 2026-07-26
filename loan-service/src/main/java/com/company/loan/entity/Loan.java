@@ -32,7 +32,8 @@ public class Loan {
 	private String loanNumber;
 
 	@Column(nullable = false)
-	private Long customerId;
+	// i have changed Long to String, because in customer-service id is String ,because we are using MongoDb in Customer-service
+	private String customerId;
 
 	@Column(nullable = false)
 	private String loanType;
