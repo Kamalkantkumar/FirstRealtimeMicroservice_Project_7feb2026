@@ -71,7 +71,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka
       - SPRING_APPLICATION_NAME=config-server # for logging
       # 👇 PASS YOUR ACTUAL GITHUB TOKEN HERE
-      - GITHUB_TOKEN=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
+      #- GITHUB_TOKEN=tcken
     depends_on:
       discovery-server:
         condition: service_started # 👈 Production Fix: Shift dependency from healthy to started
