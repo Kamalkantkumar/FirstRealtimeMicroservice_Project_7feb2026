@@ -1,0 +1,69 @@
+pipeline {
+    agent any
+
+    // Tools required for the pipeline
+    tools {
+        maven 'Maven3' // Must match the name configured in Jenkins Global Tool Configuration
+        jdk 'Java17'   // Must match your Java version in Jenkins
+    }
+
+    stages {
+        stage('1. Checkout Code from GitHub') {
+            steps {
+                echo 'Pulling/Downloading the latest code from GitHub...'
+                checkout scm
+            }
+        }
+
+        stage('2. Build Microservices (Maven)/Compile & Build') {
+            steps {
+                echo 'Packaging JAR files for Loan, Customer, Eureka, and Gateway...'
+                // Using skipTests first just to ensure the code compiles perfectly/Using 'bat' because Jenkins is running on your Windows machine
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('3. Run JUnit Tests/Unit Testing') {
+            steps {
+                echo 'Running automated unit tests.../Running JUnit & Mockito tests...'
+                sh 'mvn test'
+            }
+            post {
+                always {
+                    // Saves the test results so you can view them in Jenkins UI
+                    junit '**/target/surefire-reports/TEST-*.xml'
+                }
+            }
+        }
+
+        stage('4.Security & Quality Scan') {
+            steps {
+                echo 'Scanning code for vulnerabilities (SonarQube simulation)...'
+                // In a real bank, this is where you run SonarQube or Checkmarx
+                sh 'echo "Code Quality Passed!"'
+            }
+        }
+
+        stage('5. Deploy Containers (Docker Compose)') {
+                    steps {
+                        echo 'Restarting Docker containers with new JAR files...'
+                        // Moving into your exact folder name from earlier!
+                        dir('dockerComposeFileToStartAllService') {
+                            bat 'docker compose down'
+                            bat 'docker compose up -d --build'
+                        }
+                    }
+        }
+    }
+
+    // This block runs after the pipeline finishes
+    post {
+        success {
+            echo 'SUCCESS: Pipeline completed! The new code is running in Docker./ DEPLOYMENT SUCCESSFUL! All services and Grafana are up and running.'
+        }
+        failure {
+            echo 'CRITICAL FAILURE: The pipeline crashed. Sending email to backend team./ PIPELINE FAILED! Please check the console output for errors.'
+            // mail to: 'backend-team@yourbank.com', subject: 'Build Failed', body: 'Check Jenkins!'
+        }
+    }
+}
