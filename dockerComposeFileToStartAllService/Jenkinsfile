@@ -19,14 +19,14 @@ pipeline {
             steps {
                 echo 'Packaging JAR files for Loan, Customer, Eureka, and Gateway...'
                 // Using skipTests first just to ensure the code compiles perfectly/Using 'bat' because Jenkins is running on your Windows machine
-                sh 'mvn clean package -DskipTests'
+                bat 'mvn clean package -DskipTests'
             }
         }
 
         stage('3. Run JUnit Tests/Unit Testing') {
             steps {
                 echo 'Running automated unit tests.../Running JUnit & Mockito tests...'
-                sh 'mvn test'
+                bat 'mvn test'
             }
             post {
                 always {
@@ -40,7 +40,7 @@ pipeline {
             steps {
                 echo 'Scanning code for vulnerabilities (SonarQube simulation)...'
                 // In a real bank, this is where you run SonarQube or Checkmarx
-                sh 'echo "Code Quality Passed!"'
+                bat 'echo "Code Quality Passed!"'
             }
         }
 
