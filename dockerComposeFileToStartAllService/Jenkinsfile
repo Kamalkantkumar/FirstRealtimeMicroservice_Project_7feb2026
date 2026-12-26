@@ -1,3 +1,13 @@
+// Define the exact folder names of your microservices from GitHub
+def services = [
+    'discovery-server_Eureka',
+    'loan-service',
+    'customer-service',
+    'api-gateway',
+    'auth-service',
+    'spring-cloud-config'
+]
+
 pipeline {
     agent any
 
@@ -17,24 +27,38 @@ pipeline {
 
         stage('2. Build Microservices (Maven)/Compile & Build') {
             steps {
-                echo 'Packaging JAR files for Loan, Customer, Eureka, and Gateway...'
-                // Using skipTests first just to ensure the code compiles perfectly/Using 'bat' because Jenkins is running on your Windows machine
-                bat 'mvn clean package -DskipTests'
-            }
+                            script {
+                                // Loop through each microservice folder and build its JAR
+                                                // Using skipTests first just to ensure the code compiles perfectly/Using 'bat' because Jenkins is running on your Windows machine
+                                for (service in services) {
+                                    dir(service) {
+                                        echo "Building/Packaging JAR files for Loan, Customer, Eureka, and Gateway... JAR for: ${service}"
+                                        bat 'mvn clean package -DskipTests'
+                                    }
+                                }
+                            }
+                        }
         }
 
-        stage('3. Run JUnit Tests/Unit Testing') {
-            steps {
-                echo 'Running automated unit tests.../Running JUnit & Mockito tests...'
-                bat 'mvn test'
-            }
-            post {
-                always {
-                    // Saves the test results so you can view them in Jenkins UI
-                    junit '**/target/surefire-reports/TEST-*.xml'
-                }
-            }
-        }
+  stage('3. Run JUnit Tests/Unit Testing') {
+              steps {
+                  script {
+                      // Loop through each microservice folder and run its unit tests
+                      for (service in services) {
+                          dir(service) {
+                              echo "Running automated unit tests.../Running JUnit & Mockito tests.../Running JUnit tests for: ${service}"
+                              bat 'mvn test'
+                          }
+                      }
+                  }
+              }
+              post {
+                  always {
+                      // Collects test reports from all microservice target folders/Saves the test results so you can view them in Jenkins UI
+                      junit allowEmptyResults: true, testResults: '**/target/surefire-reports/TEST-*.xml'
+                  }
+              }
+          }
 
         stage('4.Security & Quality Scan') {
             steps {
