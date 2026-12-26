@@ -23,7 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/loans")
 @RequiredArgsConstructor
 public class LoanController {
-
+//added comment only to test jenkins
 	private final LoanService loanService;
 
 	@GetMapping("/customer/{customerId}")
